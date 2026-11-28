@@ -264,7 +264,7 @@ window.MIXER_FIREBASE={
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2.4.2",KEY="mixer_v1";
+var APP_VERSION="2.4.3",KEY="mixer_v1";
 var LT={0:"Leer",1:"Fast leer",2:"Halb",3:"Voll"};
 var LEVELS=[3,2,1,0];
 var CATS=["Spirituosen","Liköre","Sirup und Bitter","Alkoholfrei","Frisch","Sonstiges"];
@@ -584,7 +584,7 @@ function barShop(){
     var sub=[g.level===0?"Leer":(g.level===1?"Fast leer":"Von dir markiert")];
     if(g.price!=null){sub.push(money(g.price)+(g.priceDate?' · Stand '+deDate(g.priceDate):''));sum+=g.price;cnt++;}
     if(g.deal)sub.push('<span class="dealnote">'+esc(g.deal)+'</span>');
-    h+='<div class="row"><div class="main" data-act="editIng" data-id="'+esc(g.id)+'"><div class="name">'+esc(g.name)+'</div><div class="sub">'+sub.join(" · ")+'</div></div><a class="btn ghost sm" href="'+esc(amazonUrl(g))+'" target="_blank" rel="noopener">Amazon</a><button class="btn accent sm" data-act="bought" data-id="'+esc(g.id)+'">Gekauft</button></div>';
+    h+='<div class="row"><div class="main" data-act="editIng" data-id="'+esc(g.id)+'"><div class="name">'+esc(g.name)+'</div><div class="sub">'+sub.join(" · ")+'</div></div>'+(g.cat!=="Frisch"?'<a class="btn ghost sm" href="'+esc(amazonUrl(g))+'" target="_blank" rel="noopener">Amazon</a>':'')+'<button class="btn accent sm" data-act="bought" data-id="'+esc(g.id)+'">Gekauft</button></div>';
   });
   if(cnt)h+='<div class="total"><span>Geschätzt'+(cnt<list.length?' ('+cnt+' von '+list.length+' mit Preis)':'')+'</span><span>'+money(sum)+'</span></div>';
   h+='</div>';
@@ -603,6 +603,7 @@ function applyTheme(){
 applyTheme();
 if(mqLight){try{mqLight.addEventListener("change",applyTheme);}catch(e){try{mqLight.addListener(applyTheme);}catch(x){}}}
 var CHANGELOG=[
+ ["2.4.3","Frische Zutaten wie Limetten oder Minze ohne Amazon Link in Rezept und Einkaufsliste"],
  ["2.4.2","Fehlende oder fast leere Zutat im Rezept antippen öffnet direkt die Amazon Suche, Suche nutzt auch die Flaschengröße"],
  ["2.4.1","Versionsnummer in den Einstellungen antippen zeigt alle Änderungen"],
  ["2.4.0","Barcode Scanner, Zutaten per Produktlink und per Foto der Flasche ausfüllen, komplette Rezepte per Name oder Link oder Foto über Perplexity, heller und dunkler Modus oder automatisch, Rückfrage beim Tippen auf Leer, mehr Abstand oben, Versionshistorie in den Einstellungen"],
@@ -642,7 +643,7 @@ function renderDetail(){
   h+='<hr><div class="dh"><div><h3>Zutaten</h3><div class="m">Anzahl der Portionen '+svg(IC.arrow,"")+'</div></div><div class="por">'+[1,2,4].map(function(n){return '<button data-act="por" data-v="'+n+'" class="'+(f===n?'on':'')+'">x '+n+'</button>';}).join("")+'</div></div>';
   c.ings.forEach(function(r){
     var g=ing(r.i),lv=g?g.level:0,ic=g&&(g.cat==="Spirituosen"||g.cat==="Liköre")?IC.bottle:(g&&g.cat==="Frisch"?IC.leaf:IC.drop);
-    var buy=g&&lv<=1&&!(lv===1&&g.spare)&&!r.o;
+    var buy=g&&g.cat!=="Frisch"&&lv<=1&&!(lv===1&&g.spare)&&!r.o;
     var inner=svg(ic)+'<span class="nm">'+esc(g?g.name:"Unbekannt")+(r.o?' <span class="opt">optional</span>':'')+(buy?'<span class="buy">Bei Amazon suchen</span>':'')+'</span><span class="q">'+esc(scaleQty(r.q||"",f))+'</span>'+(buy?'<svg class="i cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.4"/><circle cx="18" cy="20" r="1.4"/><path d="M2.5 3.5h2.6l2.3 11.2h11.4l2-7.7H6.2"/></svg>':'');
     h+=buy?'<a class="ir l'+lv+'" href="'+esc(amazonUrl(g))+'" target="_blank" rel="noopener">'+inner+'</a>':'<div class="ir l'+lv+'">'+inner+'</div>';
   });
