@@ -261,7 +261,7 @@ window.MIXER_FIREBASE={
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2.4.0",KEY="mixer_v1";
+var APP_VERSION="2.4.1",KEY="mixer_v1";
 var LT={0:"Leer",1:"Fast leer",2:"Halb",3:"Voll"};
 var LEVELS=[3,2,1,0];
 var CATS=["Spirituosen","Liköre","Sirup und Bitter","Alkoholfrei","Frisch","Sonstiges"];
@@ -600,14 +600,15 @@ function applyTheme(){
 applyTheme();
 if(mqLight){try{mqLight.addEventListener("change",applyTheme);}catch(e){try{mqLight.addListener(applyTheme);}catch(x){}}}
 var CHANGELOG=[
- ["2.4.0","Barcode Scanner, Zutaten per Produktlink und per Foto der Flasche ausfüllen, komplette Rezepte per Name, Link oder Foto über Perplexity, heller und dunkler Modus oder automatisch, Rückfrage beim Tippen auf Leer, mehr Abstand oben, Versionshistorie in den Einstellungen"],
+ ["2.4.1","Versionsnummer in den Einstellungen antippen zeigt alle Änderungen"],
+ ["2.4.0","Barcode Scanner, Zutaten per Produktlink und per Foto der Flasche ausfüllen, komplette Rezepte per Name oder Link oder Foto über Perplexity, heller und dunkler Modus oder automatisch, Rückfrage beim Tippen auf Leer, mehr Abstand oben, Versionshistorie in den Einstellungen"],
  ["2.3.0","Ersatzflasche pro Zutat mit eigenem Öffnungsdatum, Zutat erst leer und auf der Einkaufsliste wenn kein Ersatz da ist, Gekauft legt bei vollem Bestand eine Ersatzflasche an"],
  ["2.2.1","Rote Akzentfarbe, runder Plus Knopf neben dem Filter, kleineres Suchfeld, Hinweis Lange offen"],
  ["2.2.0","Öffnungsdatum pro Flasche mit Anzeige seit wann sie offen ist, Filter Lange offen"],
- ["2.1.0","Preissuche über Perplexity, einzeln und für alle Zutaten, mit Aktionen wie Black Friday"],
+ ["2.1.0","Preissuche über Perplexity für einzelne oder alle Zutaten, Aktionen wie Black Friday werden angezeigt"],
  ["2.0.1","Live Sync mit Julia über Firebase, Anzeige Live verbunden"],
  ["2.0.0","Neues dunkles Design mit Bildkarten, Detailansicht mit Portionen, Mixmodus, Bewertung, Favoriten, eigenes Logo und App Icon"],
- ["1.0.0","Erste Version: Cocktails, Bar mit Bestand, Einkaufsliste mit Amazon Links, eigene Cocktails, fünf Startcocktails"]
+ ["1.0.0","Erste Version mit Cocktailkarte, Bar mit Bestand, Einkaufsliste mit Amazon Links, eigene Cocktails, fünf Startcocktails"]
 ];
 var syncText="Nur auf diesem Gerät gespeichert.";
 function renderMore(){
@@ -618,8 +619,7 @@ function renderMore(){
   h+='<h2 class="sec s">Cocktails</h2><div class="card pad"><button class="btn block" data-act="restoreSeed">Standardcocktails wiederherstellen</button><div class="muted small" style="margin-top:10px">Legt Espresso Martini, Caipirinha, Mojito, Margarita und Old Fashioned wieder an, falls du einen gelöscht hast. Eigene Änderungen bleiben erhalten.</div></div>';
   h+='<h2 class="sec s">Preise</h2><div class="card pad"><button class="btn block" data-act="priceEvery">Alle Preise aktualisieren</button><div class="muted small" style="margin-top:10px">Fragt über Perplexity aktuelle Preise und Aktionen wie Black Friday für alle Zutaten außer den frischen ab. Das kann eine halbe Minute dauern.</div></div>';
   h+='<details class="card"><summary>Datensicherung</summary><div class="btns" style="margin-top:0;padding-bottom:12px"><button class="btn" data-act="exportData">Als Datei speichern</button><button class="btn" data-act="importData">Aus Datei laden</button></div><div class="muted small" style="padding-bottom:14px">Die Datei enthält Bar, Bestand, Preise und alle Cocktails, aber keine Fotos.</div></details>';
-  h+='<details class="card"><summary>Versionen</summary><div style="padding:0 16px 14px">'+CHANGELOG.map(function(c){return '<div style="margin-top:12px"><b style="color:var(--ink)">'+c[0]+'</b><div class="muted small" style="margin-top:2px">'+esc(c[1])+'</div></div>';}).join("")+'<div class="muted small" style="margin-top:14px">Die Einträge bis 2.2.1 sind nachträglich zusammengefasst.</div></div></details>';
-  h+='<div class="muted small" style="text-align:center;margin-top:18px">Mixer Version '+APP_VERSION+'</div>';
+  h+='<button class="btn ghost block" data-act="showVersions" style="margin-top:18px;background:transparent;color:var(--mute);font-size:14px">Mixer Version '+APP_VERSION+' · Was ist neu?</button>';
   $("tab_more").innerHTML=h;
 }
 
@@ -816,6 +816,7 @@ document.addEventListener("click",function(e){
     case "priceEvery":runPrices(state.ingredients);break;
     case "priceOne":priceOne();break;
     case "scanStart":startScan();break;
+    case "showVersions":openSheet('<h3>Versionen</h3>'+CHANGELOG.map(function(c,i){return '<div class="card pad" style="margin-top:10px'+(i===0?';border:1px solid var(--accent)':'')+'"><b style="color:var(--ink)">'+c[0]+(i===0?' · aktuell':'')+'</b><ul style="margin:8px 0 0;padding-left:18px">'+c[1].split(", ").map(function(x){return '<li class="muted small" style="margin-top:3px">'+esc(x.charAt(0).toUpperCase()+x.slice(1))+'</li>';}).join("")+'</ul></div>';}).join("")+'<div class="muted small" style="margin-top:14px">Die Einträge bis 2.2.1 sind nachträglich zusammengefasst.</div><div class="btns"><button class="btn accent" data-act="close">Schließen</button></div>');break;
     case "theme":try{localStorage.setItem(THEME_KEY,v);}catch(e){}applyTheme();renderMore();break;
     case "ckAuto":ckAuto();break;
     case "ckPhoto":$("recipeIn").value="";$("recipeIn").click();break;
