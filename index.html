@@ -19,11 +19,37 @@
   --accent:#ff5a6e;--ok:#4ade80;--okbg:rgba(74,222,128,.14);--mid:#a3e635;--midbg:rgba(163,230,53,.13);
   --warn:#fbbf24;--warnbg:rgba(251,191,36,.14);--bad:#ff6b57;--badbg:rgba(255,107,87,.15);
 }
-html{-webkit-text-size-adjust:100%;background:#000}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+:root[data-theme=light]{color-scheme:light;--bg:#f2f2f7;--card:#fff;--card2:#e8e8ed;--ink:#111;--mute:#6b6b73;--line:#dcdce1;
+  --accent:#e8364f;--ok:#15803d;--okbg:rgba(22,163,74,.12);--mid:#4d7c0f;--midbg:rgba(101,163,13,.13);--warn:#b45309;--warnbg:rgba(217,119,6,.13);--bad:#dc2626;--badbg:rgba(220,38,38,.1)}
+:root[data-theme=light] .round{background:rgba(255,255,255,.85);border-color:rgba(0,0,0,.12)}
+:root[data-theme=light] .round.add{background:var(--accent);border-color:var(--accent);color:#fff}
+:root[data-theme=light] .dbtns .round{background:rgba(0,0,0,.45);border-color:rgba(255,255,255,.25);color:#fff}
+:root[data-theme=light] .btn.accent,:root[data-theme=light] .chip.on,:root[data-theme=light] .badge,:root[data-theme=light] .mixbtn.on,:root[data-theme=light] .step .nx{color:#fff}
+:root[data-theme=light] .tabbar{background:rgba(255,255,255,.78);box-shadow:0 6px 24px rgba(0,0,0,.12)}
+:root[data-theme=light] .tabbar button.on{background:rgba(0,0,0,.06)}
+:root[data-theme=light] .banner{background:linear-gradient(135deg,#ffe4e8,#fff);border-color:#f5b5c0}
+:root[data-theme=light] .lvls button{border-color:#d4d4da}
+:root[data-theme=light] .addcard{border-color:#c8c8cf}
+:root[data-theme=light] .toast{background:#1c1c1e;color:#fff}
+:root[data-theme=light] .ov{background:rgba(0,0,0,.35)}
+:root[data-theme=light] .round{color:var(--ink)}
+:root[data-theme=light] .chip{color:#3a3a40}
+:root[data-theme=light] .chip.on{color:#fff}
+:root[data-theme=light] .pillt{color:var(--ink);border-color:rgba(0,0,0,.25)}
+:root[data-theme=light] .cmp .tl{color:#555}
+:root[data-theme=light] .banner p{color:#555}
+:root[data-theme=light] .tabbar button{color:#3a3a40}
+:root[data-theme=light] .tabbar button.on{color:var(--accent)}
+:root[data-theme=light] .cx i{background:#d4d4da}
+:root[data-theme=light] .cx i.on{background:var(--ink)}
+:root[data-theme=light] .desc{color:#4a4a50}
+:root[data-theme=light] .por button{border-color:#c8c8cf;color:#3a3a40}
+:root[data-theme=light] .por button.on{border-color:var(--accent);color:var(--accent)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,Helvetica,Arial,sans-serif;padding-top:env(safe-area-inset-top,0px)}
 svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.wrap{max-width:640px;margin:0 auto;padding:10px 16px calc(120px + env(safe-area-inset-bottom,0px))}
+.wrap{max-width:640px;margin:0 auto;padding:26px 16px calc(120px + env(safe-area-inset-bottom,0px))}
 .top{display:flex;align-items:center;gap:10px;margin:6px 0 14px;min-height:46px}
 .top h1{flex:1;text-align:center;font-size:20px;margin:0;font-weight:700}
 .top .sp{width:46px}
@@ -32,18 +58,18 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .round.add{background:var(--accent);border-color:var(--accent);color:#111}
 .round .dotf{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--accent)}
 .search{flex:1;display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:0 16px;height:46px;color:var(--mute)}
-.search input{background:transparent;border:0;padding:0;height:44px;border-radius:0;flex:1;color:#fff}
+.search input{background:transparent;border:0;padding:0;height:44px;border-radius:0;flex:1;color:var(--ink)}
 .search input:focus{outline:none}
 h2.sec{font-size:22px;margin:20px 2px 12px;font-weight:700;letter-spacing:-.01em}
 h2.sec.s{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;margin:20px 4px 8px;font-weight:600}
 .muted{color:var(--mute);font-size:14px}.small{font-size:13px}
 label{display:block;font-size:13px;color:var(--mute);margin:14px 0 5px}
-input,select,textarea{width:100%;font:inherit;font-size:16px;color:#fff;background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px;-webkit-appearance:none;appearance:none}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:12px;-webkit-appearance:none;appearance:none}
 select{background-image:linear-gradient(45deg,transparent 50%,var(--mute) 50%),linear-gradient(135deg,var(--mute) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:32px}
 textarea{min-height:100px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:0}
 input[type=color]{padding:3px;height:46px}
-.btn{border:0;background:var(--card2);color:#fff;font:inherit;font-weight:600;padding:13px 16px;border-radius:14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
+.btn{border:0;background:var(--card2);color:var(--ink);font:inherit;font-weight:600;padding:13px 16px;border-radius:14px;cursor:pointer;text-decoration:none;display:inline-block;text-align:center}
 .btn.accent{background:var(--accent);color:#111}
 .btn.ghost{background:transparent;border:1px solid var(--line)}
 .btn.danger{background:transparent;color:var(--bad);border:1px solid var(--line)}
@@ -66,7 +92,7 @@ input[type=color]{padding:3px;height:46px}
 .hero .artimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hero .gl{position:absolute;right:5%;top:3%;height:64%;width:auto}
 .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 35%,rgba(0,0,0,.78) 100%)}
-.ttl{position:absolute;left:20px;right:20px;bottom:16px}
+.ttl{position:absolute;left:20px;right:20px;bottom:16px;color:#fff}
 .ttl b{display:block;font-size:30px;line-height:1.1;letter-spacing:-.02em}
 .ttl span{display:block;font-size:18px;color:#e6e6e9;margin-top:3px}
 .foot{display:flex;align-items:center;gap:10px;padding:14px 16px}
@@ -86,7 +112,7 @@ input[type=color]{padding:3px;height:46px}
 /* Bar */
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
 .seg button{flex:1;border:0;background:transparent;color:var(--mute);font:inherit;font-weight:600;padding:10px 6px;border-radius:11px;cursor:pointer}
-.seg button.on{background:var(--card2);color:#fff}
+.seg button.on{background:var(--card2);color:var(--ink)}
 .row{display:flex;align-items:center;gap:10px;padding:13px 0;border-top:1px solid var(--line)}
 .row:first-child{border-top:0}
 .row .main{flex:1;min-width:0;cursor:pointer}
@@ -110,7 +136,7 @@ input[type=color]{padding:3px;height:46px}
 .tabbar button.on{background:rgba(255,255,255,.14);color:var(--accent)}
 .badge{position:absolute;top:2px;left:calc(50% + 6px);background:var(--accent);color:#111;font-size:11px;font-weight:800;min-width:18px;height:18px;border-radius:9px;padding:0 5px;display:flex;align-items:center;justify-content:center}
 /* Detail */
-.detail{position:fixed;inset:0;background:#000;z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;overscroll-behavior:contain}
+.detail{position:fixed;inset:0;background:var(--bg);z-index:30;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;overscroll-behavior:contain}
 .detail.open{display:block}
 .dwrap{max-width:640px;margin:0 auto;padding-bottom:calc(50px + env(safe-area-inset-bottom,0px))}
 .dhero{position:relative;height:min(62vh,430px);min-height:330px;background:#0e0e10}
@@ -121,7 +147,7 @@ input[type=color]{padding:3px;height:46px}
 .dhero .ttl span{font-size:20px}
 .dbtns{position:fixed;left:0;right:0;top:calc(10px + env(safe-area-inset-top,0px));z-index:32;max-width:640px;margin:0 auto;display:flex;justify-content:space-between;padding:0 14px;pointer-events:none}
 .dbtns .round{pointer-events:auto;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.dheart{position:absolute;right:20px;bottom:-22px;width:62px;height:62px;border-radius:50%;background:#000;border:0;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
+.dheart{position:absolute;right:20px;bottom:-22px;width:62px;height:62px;border-radius:50%;background:var(--bg);border:0;color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:3}
 .dheart svg.i{width:34px;height:34px;color:var(--accent)}
 .dheart.on svg.i{fill:var(--accent)}
 .dbody{padding:0 20px}
@@ -144,7 +170,7 @@ hr{border:0;border-top:1px solid #2a2a2d;margin:22px 0}
 .ir svg.i{width:26px;height:26px}
 .ir.l3 svg.i,.ir.l2 svg.i{color:var(--ok)}.ir.l1 svg.i{color:var(--warn)}.ir.l0 svg.i{color:var(--bad)}
 .ir .nm{flex:1}
-.ir .q{color:#fff}
+.ir .q{color:var(--ink)}
 .ir .opt{font-size:13px;color:var(--mute)}
 .garn li{font-size:21px;margin:10px 0}
 .garn{list-style:none;padding:0;margin:0}
@@ -185,6 +211,11 @@ hr{border:0;border-top:1px solid #2a2a2d;margin:22px 0}
 .toast.show{opacity:1}
 details.card summary{font-weight:600;cursor:pointer;padding:14px 0}
 .hide{display:none!important}
+.scan{position:fixed;inset:0;background:#000;z-index:90;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.scan video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.scan .frame{position:relative;width:78%;max-width:340px;height:150px;border:3px solid var(--accent);border-radius:18px;box-shadow:0 0 0 100vmax rgba(0,0,0,.55)}
+.scan .msg{position:relative;margin-top:22px;color:#fff;font-weight:600;text-align:center;padding:0 24px}
+.scan .btn{position:relative;margin-top:22px}
 </style>
 </head>
 <body>
@@ -205,9 +236,12 @@ details.card summary{font-weight:600;cursor:pointer;padding:14px 0}
 </nav>
 
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="scan hide" id="scan"><video id="scanV" playsinline muted></video><div class="frame"></div><div class="msg" id="scanMsg">Halte den Barcode der Flasche in den Rahmen</div><button class="btn" data-act="scanClose">Abbrechen</button></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="fileIn" accept="application/json,.json" class="hide">
 <input type="file" id="photoIn" accept="image/*" class="hide">
+<input type="file" id="bottleIn" accept="image/*" class="hide">
+<input type="file" id="recipeIn" accept="image/*" class="hide">
 
 <script>
 /* FIREBASE EINSTELLUNGEN
@@ -227,7 +261,7 @@ window.MIXER_FIREBASE={
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2.3.0",KEY="mixer_v1";
+var APP_VERSION="2.4.0",KEY="mixer_v1";
 var LT={0:"Leer",1:"Fast leer",2:"Halb",3:"Voll"};
 var LEVELS=[3,2,1,0];
 var CATS=["Spirituosen","Liköre","Sirup und Bitter","Alkoholfrei","Frisch","Sonstiges"];
@@ -555,13 +589,36 @@ function barShop(){
   return h;
 }
 
+var THEME_KEY="mixer_theme",mqLight=window.matchMedia?matchMedia("(prefers-color-scheme: light)"):null;
+function themePref(){try{return localStorage.getItem(THEME_KEY)||"dark";}catch(e){return "dark";}}
+function applyTheme(){
+  var t=themePref(),light=t==="light"||(t==="auto"&&mqLight&&mqLight.matches);
+  document.documentElement.setAttribute("data-theme",light?"light":"dark");
+  var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",light?"#f2f2f7":"#000000");
+  var c=document.querySelector('meta[name="color-scheme"]');if(c)c.setAttribute("content",light?"light":"dark");
+}
+applyTheme();
+if(mqLight){try{mqLight.addEventListener("change",applyTheme);}catch(e){try{mqLight.addListener(applyTheme);}catch(x){}}}
+var CHANGELOG=[
+ ["2.4.0","Barcode Scanner, Zutaten per Produktlink und per Foto der Flasche ausfüllen, komplette Rezepte per Name, Link oder Foto über Perplexity, heller und dunkler Modus oder automatisch, Rückfrage beim Tippen auf Leer, mehr Abstand oben, Versionshistorie in den Einstellungen"],
+ ["2.3.0","Ersatzflasche pro Zutat mit eigenem Öffnungsdatum, Zutat erst leer und auf der Einkaufsliste wenn kein Ersatz da ist, Gekauft legt bei vollem Bestand eine Ersatzflasche an"],
+ ["2.2.1","Rote Akzentfarbe, runder Plus Knopf neben dem Filter, kleineres Suchfeld, Hinweis Lange offen"],
+ ["2.2.0","Öffnungsdatum pro Flasche mit Anzeige seit wann sie offen ist, Filter Lange offen"],
+ ["2.1.0","Preissuche über Perplexity, einzeln und für alle Zutaten, mit Aktionen wie Black Friday"],
+ ["2.0.1","Live Sync mit Julia über Firebase, Anzeige Live verbunden"],
+ ["2.0.0","Neues dunkles Design mit Bildkarten, Detailansicht mit Portionen, Mixmodus, Bewertung, Favoriten, eigenes Logo und App Icon"],
+ ["1.0.0","Erste Version: Cocktails, Bar mit Bestand, Einkaufsliste mit Amazon Links, eigene Cocktails, fünf Startcocktails"]
+];
 var syncText="Nur auf diesem Gerät gespeichert.";
 function renderMore(){
   var h=topbar("Einstellungen",null);
   h+='<h2 class="sec s">Teilen mit Julia</h2><div class="card pad"><div id="syncNote">'+esc(syncText)+'</div><div class="muted small" style="margin-top:6px">Bar, Bestand, Preise, Cocktails und Fotos sind für euch beide live gleich.</div></div>';
+  var tp=themePref();
+  h+='<h2 class="sec s">Darstellung</h2><div class="card pad"><div class="chips" style="flex-wrap:wrap;overflow:visible;margin:0">'+[["auto","Automatisch"],["light","Hell"],["dark","Dunkel"]].map(function(x){return '<button class="chip'+(tp===x[0]?' on':'')+'" data-act="theme" data-v="'+x[0]+'">'+x[1]+'</button>';}).join("")+'</div><div class="muted small" style="margin-top:10px">Automatisch folgt der Einstellung deines iPhones. Gilt nur für dieses Gerät.</div></div>';
   h+='<h2 class="sec s">Cocktails</h2><div class="card pad"><button class="btn block" data-act="restoreSeed">Standardcocktails wiederherstellen</button><div class="muted small" style="margin-top:10px">Legt Espresso Martini, Caipirinha, Mojito, Margarita und Old Fashioned wieder an, falls du einen gelöscht hast. Eigene Änderungen bleiben erhalten.</div></div>';
   h+='<h2 class="sec s">Preise</h2><div class="card pad"><button class="btn block" data-act="priceEvery">Alle Preise aktualisieren</button><div class="muted small" style="margin-top:10px">Fragt über Perplexity aktuelle Preise und Aktionen wie Black Friday für alle Zutaten außer den frischen ab. Das kann eine halbe Minute dauern.</div></div>';
   h+='<details class="card"><summary>Datensicherung</summary><div class="btns" style="margin-top:0;padding-bottom:12px"><button class="btn" data-act="exportData">Als Datei speichern</button><button class="btn" data-act="importData">Aus Datei laden</button></div><div class="muted small" style="padding-bottom:14px">Die Datei enthält Bar, Bestand, Preise und alle Cocktails, aber keine Fotos.</div></details>';
+  h+='<details class="card"><summary>Versionen</summary><div style="padding:0 16px 14px">'+CHANGELOG.map(function(c){return '<div style="margin-top:12px"><b style="color:var(--ink)">'+c[0]+'</b><div class="muted small" style="margin-top:2px">'+esc(c[1])+'</div></div>';}).join("")+'<div class="muted small" style="margin-top:14px">Die Einträge bis 2.2.1 sind nachträglich zusammengefasst.</div></div></details>';
   h+='<div class="muted small" style="text-align:center;margin-top:18px">Mixer Version '+APP_VERSION+'</div>';
   $("tab_more").innerHTML=h;
 }
@@ -631,19 +688,21 @@ function openFilter(){
 var edIng=null;
 function editIng(id){
   var g=id?ing(id):null;
-  edIng=g?JSON.parse(JSON.stringify(g)):{id:"",name:"",cat:"Spirituosen",level:3,want:false,price:null,priceDate:"",deal:"",link:"",opened:"",spare:false,opened2:""};
+  edIng=g?JSON.parse(JSON.stringify(g)):{id:"",name:"",cat:"Spirituosen",level:3,want:false,price:null,priceDate:"",deal:"",link:"",opened:"",spare:false,opened2:"",size:"",ean:""};
   var h='<h3>'+(g?'Zutat bearbeiten':'Neue Zutat')+'</h3>';
+  h+='<div class="btns" style="margin-top:0"><button class="btn sm" data-act="scanStart">Barcode scannen</button><button class="btn sm" data-act="photoStart">Foto der Flasche</button></div>';
   h+='<label>Name</label><input id="eName" value="'+esc(edIng.name)+'" placeholder="zum Beispiel Gin">';
+  h+='<label>Größe</label><input id="eSize" value="'+esc(edIng.size||"")+'" placeholder="zum Beispiel 0,7 l">';
   h+='<label>Bereich</label><select id="eCat">'+CATS.map(function(c){return '<option'+(c===edIng.cat?' selected':'')+'>'+esc(c)+'</option>';}).join("")+'</select>';
   h+='<label>Bestand</label><div class="lvls" id="eLvl">'+LEVELS.map(function(n){return '<button data-lv="'+n+'" class="l'+n+(edIng.level===n?' on':'')+'">'+LT[n]+'</button>';}).join("")+'</div>';
   h+='<label>Geöffnet am, aktuelle Flasche</label><input id="eOpen" type="date" value="'+esc(edIng.opened||"")+'"><div class="btns" style="margin-top:8px"><button class="btn sm" data-act="openToday">Heute geöffnet</button><button class="btn sm ghost" data-act="openClear">Ungeöffnet</button></div><div class="muted small" style="margin-top:6px">So weißt du später, wie lange die Flasche schon offen ist.</div>';
-  h+='<label style="display:flex;align-items:center;gap:10px;margin-top:16px;color:#fff;font-size:16px"><input id="eSpare" type="checkbox" style="width:22px;height:22px"'+(edIng.spare?' checked':'')+'> Ersatzflasche im Schrank</label><div id="eOpen2Wrap"'+(edIng.spare?'':' class="hide"')+'><label>Ersatzflasche geöffnet am, leer lassen wenn ungeöffnet</label><input id="eOpen2" type="date" value="'+esc(edIng.opened2||"")+'"></div>';
+  h+='<label style="display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);font-size:16px"><input id="eSpare" type="checkbox" style="width:22px;height:22px"'+(edIng.spare?' checked':'')+'> Ersatzflasche im Schrank</label><div id="eOpen2Wrap"'+(edIng.spare?'':' class="hide"')+'><label>Ersatzflasche geöffnet am, leer lassen wenn ungeöffnet</label><input id="eOpen2" type="date" value="'+esc(edIng.opened2||"")+'"></div>';
   h+='<label>Preis in Euro</label><input id="ePrice" inputmode="decimal" placeholder="zum Beispiel 14,99" value="'+(edIng.price!=null?String(edIng.price).replace(".",","):"")+'">';
   h+='<button class="btn sm" data-act="priceOne" style="margin-top:8px">Aktuellen Preis suchen</button>';
   if(edIng.priceDate)h+='<div class="muted small" style="margin-top:4px">Preis Stand '+deDate(edIng.priceDate)+'</div>';
   h+='<label>Aktion oder Hinweis</label><input id="eDeal" placeholder="zum Beispiel Black Friday 20 Prozent" value="'+esc(edIng.deal||"")+'">';
-  h+='<label>Amazon Link</label><input id="eLink" type="url" inputmode="url" autocapitalize="off" placeholder="Leer lassen für die Amazon Suche" value="'+esc(edIng.link||"")+'">';
-  h+='<label style="display:flex;align-items:center;gap:10px;margin-top:16px;color:#fff;font-size:16px"><input id="eWant" type="checkbox" style="width:22px;height:22px"'+(edIng.want?' checked':'')+'> Auf die Einkaufsliste setzen</label>';
+  h+='<label>Amazon Link</label><input id="eLink" type="url" inputmode="url" autocapitalize="off" placeholder="Leer lassen für die Amazon Suche" value="'+esc(edIng.link||"")+'"><button class="btn sm" data-act="linkFill" style="margin-top:8px">Aus Link ausfüllen</button>';
+  h+='<label style="display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);font-size:16px"><input id="eWant" type="checkbox" style="width:22px;height:22px"'+(edIng.want?' checked':'')+'> Auf die Einkaufsliste setzen</label>';
   h+='<div class="btns"><button class="btn accent" data-act="saveIng">Speichern</button><button class="btn ghost" data-act="close">Abbrechen</button>'+(g?'<button class="btn danger" data-act="delIng">Löschen</button>':'')+'</div>';
   openSheet(h);
 }
@@ -656,6 +715,7 @@ function editCk(id){
   var rows=edCk.ings.map(function(r){var g=ing(r.i);return {n:g?g.name:"",q:r.q||"",o:!!r.o};});
   var cur=c&&c.photo?imgLocal(c.id):null;
   var h='<h3>'+(c?'Cocktail bearbeiten':'Neuer Cocktail')+'</h3>';
+  h+='<div class="card pad" style="background:var(--card2);margin-bottom:6px"><div style="font-weight:700">Automatisch ausfüllen</div><div class="muted small" style="margin:4px 0 10px">Cocktailname oder Link zu einem Rezept eingeben, oder ein Foto vom Rezept machen. Perplexity füllt alles aus.</div><input id="cAuto" autocapitalize="off" placeholder="zum Beispiel Negroni oder https://…" style="background:var(--card)"><div class="btns" style="margin-top:8px"><button class="btn sm accent" data-act="ckAuto">Ausfüllen</button><button class="btn sm" data-act="ckPhoto">Foto vom Rezept</button></div></div>';
   h+='<label>Name</label><input id="cName" value="'+esc(edCk.name)+'" placeholder="zum Beispiel Gin Tonic">';
   h+='<label>Untertitel</label><input id="cTag" value="'+esc(edCk.tagline)+'" placeholder="zum Beispiel Frisch und herb">';
   h+='<label>Beschreibung</label><textarea id="cDesc" style="min-height:80px" placeholder="Ein bis zwei Sätze zum Drink">'+esc(edCk.desc)+'</textarea>';
@@ -689,7 +749,9 @@ document.addEventListener("click",function(e){
   if(!t)return;
   if(t.hasAttribute("data-tab")){if(ui.detailId)closeDetail();setTab(t.getAttribute("data-tab"));return;}
   if(t.hasAttribute("data-lv")&&edIng){
-    edIng.level=+t.getAttribute("data-lv");
+    var nl=+t.getAttribute("data-lv");
+    if(nl===0&&edIng.level!==0&&edIng.id&&!$("eSpare").checked&&!confirm("Wirklich leer? "+(edIng.name||"Die Zutat")+" kommt dann auf die Einkaufsliste."))return;
+    edIng.level=nl;
     Array.prototype.forEach.call($("eLvl").children,function(b){b.classList.toggle("on",b===t);});return;
   }
   var act=t.getAttribute("data-act"),id=t.getAttribute("data-id"),v=t.getAttribute("data-v");
@@ -723,6 +785,7 @@ document.addEventListener("click",function(e){
       var g=ing(id);
       if(g){
         if(g.level===1&&g.spare){promote(g);toast("Ersatzflasche übernommen");}
+        else if(g.level===1&&!confirm("Wirklich leer? "+g.name+" kommt dann auf die Einkaufsliste."))return;
         else{var wasEmpty=g.level===0;g.level=wasEmpty?3:g.level-1;if(g.level>1)g.want=false;if(wasEmpty)g.opened="";}
         save();
       }
@@ -752,6 +815,13 @@ document.addEventListener("click",function(e){
     case "priceAll":runPrices(shopList());break;
     case "priceEvery":runPrices(state.ingredients);break;
     case "priceOne":priceOne();break;
+    case "scanStart":startScan();break;
+    case "theme":try{localStorage.setItem(THEME_KEY,v);}catch(e){}applyTheme();renderMore();break;
+    case "ckAuto":ckAuto();break;
+    case "ckPhoto":$("recipeIn").value="";$("recipeIn").click();break;
+    case "scanClose":stopScan();break;
+    case "photoStart":$("bottleIn").value="";$("bottleIn").click();break;
+    case "linkFill":linkFill();break;
     case "saveIng":saveIng();break;
     case "delIng":{
       var d=edIng&&edIng.id;if(!d)break;
@@ -792,7 +862,7 @@ function saveIng(){
   var g=edIng.id?ing(edIng.id):null;
   if(!g){g={id:uid("i")};state.ingredients.push(g);g.price=null;g.priceDate="";}
   if(price!==g.price)g.priceDate=price!=null?todayIso():"";
-  g.name=name;g.cat=$("eCat").value;g.level=edIng.level;g.price=price;g.opened=$("eOpen").value||"";g.spare=$("eSpare").checked;g.opened2=g.spare?($("eOpen2").value||""):"";
+  g.name=name;g.cat=$("eCat").value;g.level=edIng.level;g.price=price;g.opened=$("eOpen").value||"";g.size=$("eSize").value.trim();g.ean=edIng.ean||g.ean||"";g.spare=$("eSpare").checked;g.opened2=g.spare?($("eOpen2").value||""):"";
   var nd=$("eDeal").value.trim();if(nd!==(g.deal||""))g.dealAuto=!!edIng._autoDeal;g.deal=nd;g.link=$("eLink").value.trim();g.want=$("eWant").checked;if(g.level===0&&g.spare){promote(g);toast("Ersatzflasche übernommen");}
   save();closeSheet();
 }
@@ -803,7 +873,7 @@ function saveCk(){
   Array.prototype.forEach.call(document.querySelectorAll("#cRows .rrow"),function(r){
     var n=r.querySelector(".rn").value.trim(),q=r.querySelector(".rq").value.trim(),o=r.querySelector(".ro").checked;
     if(!n)return;
-    var g=addIngredient(n,"Sonstiges"),row={i:g.id,q:q};if(o)row.o=true;rows.push(row);
+    var g=addIngredient(n,(edCk._cats&&edCk._cats[n.toLowerCase()])||"Sonstiges"),row={i:g.id,q:q};if(o)row.o=true;rows.push(row);
   });
   if(!rows.length){toast("Bitte mindestens eine Zutat eintragen");return;}
   var c=edCk.id?ckById(edCk.id):null;
@@ -835,7 +905,7 @@ $("photoIn").addEventListener("change",function(){
 
 /* ---------- Preise über Perplexity (Netlify Function) ---------- */
 var priceBusy=false;
-function priceHint(g){return (g.cat==="Spirituosen"||g.cat==="Liköre")?"Flasche 0,7 Liter":(g.cat==="Alkoholfrei"?"gängige Flasche oder Packung":"gängige Packung");}
+function priceHint(g){if(g.size&&(g.cat==="Spirituosen"||g.cat==="Liköre"||g.cat==="Alkoholfrei"))return "Flasche "+g.size;return (g.cat==="Spirituosen"||g.cat==="Liköre")?"Flasche 0,7 Liter":(g.cat==="Alkoholfrei"?"gängige Flasche oder Packung":"gängige Packung");}
 async function fetchPrices(list,onProgress){
   var out={},chunks=[];
   for(var i=0;i<list.length;i+=5)chunks.push(list.slice(i,i+5));
@@ -877,7 +947,7 @@ async function priceOne(){
   if(priceBusy)return;
   var name=$("eName").value.trim();
   if(!name){toast("Bitte zuerst einen Namen eintragen");return;}
-  var tmp={id:"tmp",name:name,cat:$("eCat").value};
+  var tmp={id:"tmp",name:name,cat:$("eCat").value,size:$("eSize").value.trim()};
   priceBusy=true;toast("Preis wird gesucht …",60000);
   try{
     var res=await fetchPrices([tmp]),x=res.tmp;
@@ -889,6 +959,149 @@ async function priceOne(){
   }catch(e){toast(priceError(e),4500);}
   priceBusy=false;
 }
+
+/* ---------- Erkennung: Barcode, Link, Foto ---------- */
+var ZX_URL="https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/+esm",zxP=null,zxRd=null,scanStream=null,scanTimer=null,scanBusy=false;
+function eanOk(c){
+  c=String(c||"");if(!/^\d{8}$|^\d{12,13}$/.test(c))return false;
+  var d=c.split("").map(Number),chk=d.pop(),sum=0;
+  for(var i=d.length-1,k=0;i>=0;i--,k++)sum+=d[i]*(k%2===0?3:1);
+  return (10-sum%10)%10===chk;
+}
+async function zxLoad(){
+  if(!zxP)zxP=import(ZX_URL);
+  var m=await zxP;m=m.MultiFormatReader?m:(m.default||m);
+  if(!zxRd){
+    var hints=new Map();
+    hints.set(m.DecodeHintType.POSSIBLE_FORMATS,[m.BarcodeFormat.EAN_13,m.BarcodeFormat.EAN_8,m.BarcodeFormat.UPC_A,m.BarcodeFormat.UPC_E]);
+    hints.set(m.DecodeHintType.TRY_HARDER,true);
+    zxRd=new m.MultiFormatReader();zxRd.setHints(hints);zxRd.__m=m;
+  }
+  return zxRd;
+}
+async function readCode(src,canvas){
+  if("BarcodeDetector" in window){
+    try{var det=new BarcodeDetector({formats:["ean_13","ean_8","upc_a","upc_e"]});var r=await det.detect(src);if(r.length&&eanOk(r[0].rawValue))return r[0].rawValue;}catch(e){}
+  }
+  try{
+    var rd=await zxLoad(),m=rd.__m;
+    var bm=new m.BinaryBitmap(new m.HybridBinarizer(new m.HTMLCanvasElementLuminanceSource(canvas)));
+    var t=rd.decode(bm).getText();if(eanOk(t))return t;
+  }catch(e){}
+  return "";
+}
+function toCanvas(src,w,h,max){
+  var sc=Math.min(1,max/Math.max(w,h)),c=document.createElement("canvas");
+  c.width=Math.round(w*sc);c.height=Math.round(h*sc);c.getContext("2d").drawImage(src,0,0,c.width,c.height);return c;
+}
+async function startScan(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("Die Kamera ist hier nicht verfügbar. Nutze Foto der Flasche.",4000);return;}
+  try{scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"}},audio:false});}
+  catch(e){toast("Kein Zugriff auf die Kamera. Bitte in den Einstellungen erlauben.",4500);return;}
+  var v=$("scanV");v.srcObject=scanStream;$("scan").classList.remove("hide");
+  try{await v.play();}catch(e){}
+  zxLoad().catch(function(){});
+  scanTimer=setInterval(async function(){
+    if(scanBusy||!v.videoWidth)return;scanBusy=true;
+    try{
+      var code=await readCode(v,toCanvas(v,v.videoWidth,v.videoHeight,800));
+      if(code&&scanStream){stopScan();onEan(code);}
+    }finally{scanBusy=false;}
+  },350);
+}
+function stopScan(){
+  clearInterval(scanTimer);scanTimer=null;
+  if(scanStream){scanStream.getTracks().forEach(function(t){t.stop();});scanStream=null;}
+  $("scanV").srcObject=null;$("scan").classList.add("hide");
+}
+async function callErkennen(payload){
+  var r=await fetch("/.netlify/functions/erkennen",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  var txt=await r.text(),j=null;try{j=JSON.parse(txt);}catch(e){}
+  if(!j||!j.ok)throw new Error(j&&j.error?j.error:(r.status===404?"nofn":"Fehler "+r.status));
+  return j;
+}
+function fillFromResult(r){
+  if(!r||!r.found){toast("Nicht erkannt. Bitte den Namen selbst eintragen.",4000);return;}
+  $("eName").value=r.name;
+  if(r.cat&&CATS.indexOf(r.cat)>=0)$("eCat").value=r.cat;
+  if(r.size)$("eSize").value=r.size;
+  if(typeof r.price==="number"&&priceOk({price:r.price}))$("ePrice").value=String(Math.round(r.price*100)/100).replace(".",",");
+  if(r.link&&!$("eLink").value.trim())$("eLink").value=r.link;
+  if(r.ean)edIng.ean=r.ean;
+  toast("Erkannt: "+r.name+". Zum Übernehmen speichern.",4000);
+}
+function recError(e){return e&&e.message==="nofn"?"Die Erkennung läuft nur in der veröffentlichten App":"Erkennung nicht möglich: "+(e&&e.message?e.message:"unbekannter Fehler");}
+async function recognize(payload){
+  if(priceBusy)return;priceBusy=true;toast("Wird erkannt …",60000);
+  try{fillFromResult(await callErkennen(payload));}catch(e){toast(recError(e),4500);}
+  priceBusy=false;
+}
+function onEan(code){
+  var known=state.ingredients.filter(function(g){return g.ean===code;})[0];
+  if(known&&known.id!==edIng.id){toast("Die hast du schon: "+known.name,3500);editIng(known.id);return;}
+  edIng.ean=code;recognize({ean:code});
+}
+async function linkFill(){
+  var u=$("eLink").value.trim();
+  if(!/^https?:\/\//i.test(u)){toast("Bitte zuerst einen Link einfügen");return;}
+  recognize({url:u});
+}
+$("bottleIn").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var im=new Image(),url=URL.createObjectURL(f);
+  im.onload=async function(){
+    var cv=toCanvas(im,im.naturalWidth,im.naturalHeight,1400);URL.revokeObjectURL(url);
+    toast("Foto wird gelesen …",60000);
+    var code=await readCode(cv,cv);
+    if(code){toast("Barcode gefunden");onEan(code);return;}
+    var small=toCanvas(cv,cv.width,cv.height,1024);
+    recognize({image:small.toDataURL("image/jpeg",0.8)});
+  };
+  im.onerror=function(){URL.revokeObjectURL(url);toast("Das Foto konnte nicht geladen werden");};
+  im.src=url;
+});
+
+/* ---------- Rezeptimport über Perplexity ---------- */
+async function recipeFetch(payload){
+  if(priceBusy)return;priceBusy=true;toast("Rezept wird gesucht …",60000);
+  try{
+    payload.glasses=GLASSES;payload.methods=METHODS;payload.have=state.ingredients.map(function(g){return g.name;});
+    var r=await fetch("/.netlify/functions/rezept",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+    var txt=await r.text(),j=null;try{j=JSON.parse(txt);}catch(e){}
+    if(!j||!j.ok)throw new Error(j&&j.error?j.error:(r.status===404?"nofn":"Fehler "+r.status));
+    fillRecipe(j);
+  }catch(e){toast(e&&e.message==="nofn"?"Der Rezeptimport läuft nur in der veröffentlichten App":"Rezeptimport nicht möglich: "+(e&&e.message?e.message:"unbekannter Fehler"),4500);}
+  priceBusy=false;
+}
+function fillRecipe(r){
+  if(!r||!r.found){toast("Kein Rezept gefunden. Versuch es mit einem anderen Namen.",4000);return;}
+  $("cName").value=r.name||"";$("cTag").value=r.tagline||"";$("cDesc").value=r.desc||"";
+  if(r.glass&&GLASSES.indexOf(r.glass)>=0)$("cGlass").value=r.glass;
+  if(r.method&&METHODS.indexOf(r.method)>=0)$("cMethod").value=r.method;
+  if(r.color)$("cColor").value=r.color;
+  $("cBase").value=r.base||"";$("cTime").value=r.time||"";
+  edCk.cx=r.cx||1;Array.prototype.forEach.call($("cCx").children,function(b){b.classList.toggle("on",+b.getAttribute("data-v")===edCk.cx);});
+  edCk._cats={};
+  $("cRows").innerHTML=(r.ings||[]).map(function(x){
+    var known=ingByName(x.n);if(!known)edCk._cats[x.n.toLowerCase()]=x.cat||"Sonstiges";
+    return rowHtml({n:known?known.name:x.n,q:x.q||"",o:!!x.o});
+  }).join("");
+  $("cSteps").value=(r.steps||[]).join("\n");$("cGarn").value=r.garnish||"";
+  var neu=Object.keys(edCk._cats).length;
+  toast("Rezept übernommen"+(neu?", "+neu+" neue Zutaten kommen beim Speichern in die Bar":"")+". Bitte kurz prüfen.",4500);
+}
+function ckAuto(){
+  var v=$("cAuto").value.trim();
+  if(!v){toast("Bitte einen Cocktailnamen oder Link eingeben");return;}
+  recipeFetch(/^https?:\/\//i.test(v)?{url:v}:{query:v});
+}
+$("recipeIn").addEventListener("change",function(){
+  var f=this.files&&this.files[0];if(!f)return;
+  var im=new Image(),url=URL.createObjectURL(f);
+  im.onload=function(){var cv=toCanvas(im,im.naturalWidth,im.naturalHeight,1280);URL.revokeObjectURL(url);recipeFetch({image:cv.toDataURL("image/jpeg",0.8)});};
+  im.onerror=function(){URL.revokeObjectURL(url);toast("Das Foto konnte nicht geladen werden");};
+  im.src=url;
+});
 
 /* ---------- Datensicherung ---------- */
 function exportData(){
