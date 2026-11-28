@@ -1,0 +1,8 @@
+# Der Firebase Web Schlüssel ist absichtlich öffentlich (Schutz läuft über die Firestore Regeln).
+# Damit der Secrets Scan von Netlify den Deploy nicht abbricht, wird nur dieser Wert ausgenommen.
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[build.environment]
+  SECRETS_SCAN_SMART_DETECTION_OMIT_VALUES = "AIzaSyBFbKIBKr0gr621e8XSljAG4lGXOSrIxwo"
