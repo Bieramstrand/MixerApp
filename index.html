@@ -227,7 +227,7 @@ window.MIXER_FIREBASE={
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2.2.1",KEY="mixer_v1";
+var APP_VERSION="2.3.0",KEY="mixer_v1";
 var LT={0:"Leer",1:"Fast leer",2:"Halb",3:"Voll"};
 var LEVELS=[3,2,1,0];
 var CATS=["Spirituosen","Liköre","Sirup und Bitter","Alkoholfrei","Frisch","Sonstiges"];
@@ -344,7 +344,7 @@ function avail(c){
     if(r.o)return;
     var g=ing(r.i);
     if(!g||g.level===0)miss.push(g?g.name:"?");
-    else if(g.level===1)low.push(g.name);
+    else if(g.level===1&&!g.spare)low.push(g.name);
   });
   return {miss:miss,low:low};
 }
@@ -485,7 +485,7 @@ function renderBar(){
 }
 function barStock(){
   var q=ui.barQ.trim().toLowerCase(),f=ui.barF,h="";
-  var total=state.ingredients.length,fehlt=state.ingredients.filter(function(g){return g.level<=1;}).length,altN=state.ingredients.filter(isOld).length;
+  var total=state.ingredients.length,fehlt=state.ingredients.filter(isLow).length,altN=state.ingredients.filter(isOld).length;
   if(!state.setup)h+='<div class="banner"><b>Bestand einstellen</b><p>Tippe bei jeder Zutat auf das farbige Feld rechts, bis es zu deinem Vorrat passt: Voll, Halb, Fast leer oder Leer.</p><button class="btn accent sm" data-act="setupDone">Fertig, Bestand stimmt</button></div>';
   h+='<div class="search" style="margin-bottom:12px">'+svg(IC.search)+'<input id="barQ" type="search" placeholder="Zutat suchen" value="'+esc(ui.barQ)+'"></div>';
   h+='<div class="chips">'+chip("barf","all","Alle "+total,f)+chip("barf","low","Fehlt oder fast leer "+fehlt,f)+chip("barf","have","Vorhanden "+(total-fehlt),f)+chip("barf","old","Lange offen "+altN,f)+'</div>';
@@ -493,8 +493,8 @@ function barStock(){
   CATS.forEach(function(cat){
     var items=state.ingredients.filter(function(g){
       if((g.cat||"Sonstiges")!==cat)return false;
-      if(f==="low"&&g.level>1)return false;
-      if(f==="have"&&g.level<2)return false;
+      if(f==="low"&&!isLow(g))return false;
+      if(f==="have"&&isLow(g))return false;
       if(f==="old"&&!isOld(g))return false;
       if(q&&g.name.toLowerCase().indexOf(q)<0)return false;
       return true;
@@ -515,22 +515,26 @@ function ageText(days){
   return "seit "+Math.floor(m/12)+" Jahren offen";
 }
 var OLD_DAYS={"Spirituosen":730,"Liköre":365};
-function isOld(g){return !!g.opened&&!!OLD_DAYS[g.cat]&&daysSince(g.opened)>=OLD_DAYS[g.cat];}
+function oldDate(g,d){return !!d&&!!OLD_DAYS[g.cat]&&daysSince(d)>=OLD_DAYS[g.cat];}
+function isOld(g){return oldDate(g,g.opened)||(!!g.spare&&oldDate(g,g.opened2));}
+function isLow(g){return g.level<=1&&!g.spare;}
+function promote(g){var op=g.opened2||"";g.level=op?2:3;g.opened=op;g.spare=false;g.opened2="";g.want=false;}
 function openInfo(g){
   if(!g.opened||g.cat==="Frisch")return "";
   var t=ageText(daysSince(g.opened));
-  return isOld(g)?'<span class="oldnote">'+t+', mal prüfen</span>':t;
+  return oldDate(g,g.opened)?'<span class="oldnote">'+t+', mal prüfen</span>':t;
 }
 function ingRow(g){
   var sub=[];
   if(g.price!=null)sub.push(money(g.price)+(g.priceDate?' · Stand '+deDate(g.priceDate):''));
   if(g.deal)sub.push('<span class="dealnote">'+esc(g.deal)+'</span>');
   var oi=openInfo(g);if(oi)sub.push(oi);
+  if(g.spare){var st2=g.opened2?ageText(daysSince(g.opened2)):"ungeöffnet";sub.push('Ersatzflasche '+(oldDate(g,g.opened2)?'<span class="oldnote">'+st2+', mal prüfen</span>':st2));}
   if(g.want&&g.level>1)sub.push("steht auf der Liste");
   return '<div class="row"><div class="main" data-act="editIng" data-id="'+esc(g.id)+'"><div class="name">'+esc(g.name)+'</div>'+(sub.length?'<div class="sub">'+sub.join(" · ")+'</div>':'')+'</div><button class="pill l'+g.level+'" data-act="cycle" data-id="'+esc(g.id)+'">'+LT[g.level]+'</button></div>';
 }
 function shopList(){
-  return state.ingredients.filter(function(g){return g.want||(state.setup&&g.level<=1);}).sort(function(a,b){return a.name.localeCompare(b.name,"de");});
+  return state.ingredients.filter(function(g){return g.want||(state.setup&&isLow(g));}).sort(function(a,b){return a.name.localeCompare(b.name,"de");});
 }
 function barShop(){
   var list=shopList(),h="";
@@ -627,12 +631,13 @@ function openFilter(){
 var edIng=null;
 function editIng(id){
   var g=id?ing(id):null;
-  edIng=g?JSON.parse(JSON.stringify(g)):{id:"",name:"",cat:"Spirituosen",level:3,want:false,price:null,priceDate:"",deal:"",link:"",opened:""};
+  edIng=g?JSON.parse(JSON.stringify(g)):{id:"",name:"",cat:"Spirituosen",level:3,want:false,price:null,priceDate:"",deal:"",link:"",opened:"",spare:false,opened2:""};
   var h='<h3>'+(g?'Zutat bearbeiten':'Neue Zutat')+'</h3>';
   h+='<label>Name</label><input id="eName" value="'+esc(edIng.name)+'" placeholder="zum Beispiel Gin">';
   h+='<label>Bereich</label><select id="eCat">'+CATS.map(function(c){return '<option'+(c===edIng.cat?' selected':'')+'>'+esc(c)+'</option>';}).join("")+'</select>';
   h+='<label>Bestand</label><div class="lvls" id="eLvl">'+LEVELS.map(function(n){return '<button data-lv="'+n+'" class="l'+n+(edIng.level===n?' on':'')+'">'+LT[n]+'</button>';}).join("")+'</div>';
-  h+='<label>Geöffnet am</label><input id="eOpen" type="date" value="'+esc(edIng.opened||"")+'"><div class="btns" style="margin-top:8px"><button class="btn sm" data-act="openToday">Heute geöffnet</button><button class="btn sm ghost" data-act="openClear">Ungeöffnet</button></div><div class="muted small" style="margin-top:6px">So weißt du später, wie lange die Flasche schon offen ist.</div>';
+  h+='<label>Geöffnet am, aktuelle Flasche</label><input id="eOpen" type="date" value="'+esc(edIng.opened||"")+'"><div class="btns" style="margin-top:8px"><button class="btn sm" data-act="openToday">Heute geöffnet</button><button class="btn sm ghost" data-act="openClear">Ungeöffnet</button></div><div class="muted small" style="margin-top:6px">So weißt du später, wie lange die Flasche schon offen ist.</div>';
+  h+='<label style="display:flex;align-items:center;gap:10px;margin-top:16px;color:#fff;font-size:16px"><input id="eSpare" type="checkbox" style="width:22px;height:22px"'+(edIng.spare?' checked':'')+'> Ersatzflasche im Schrank</label><div id="eOpen2Wrap"'+(edIng.spare?'':' class="hide"')+'><label>Ersatzflasche geöffnet am, leer lassen wenn ungeöffnet</label><input id="eOpen2" type="date" value="'+esc(edIng.opened2||"")+'"></div>';
   h+='<label>Preis in Euro</label><input id="ePrice" inputmode="decimal" placeholder="zum Beispiel 14,99" value="'+(edIng.price!=null?String(edIng.price).replace(".",","):"")+'">';
   h+='<button class="btn sm" data-act="priceOne" style="margin-top:8px">Aktuellen Preis suchen</button>';
   if(edIng.priceDate)h+='<div class="muted small" style="margin-top:4px">Preis Stand '+deDate(edIng.priceDate)+'</div>';
@@ -714,8 +719,23 @@ document.addEventListener("click",function(e){
     }
     case "rate":{var c0=ckById(ui.detailId);if(c0){c0.rating=c0.rating===+v?0:+v;save();}break;}
     case "setupDone":state.setup=true;save();toast("Bestand gespeichert");break;
-    case "cycle":{var g=ing(id);if(g){var wasEmpty=g.level===0;g.level=g.level===0?3:g.level-1;if(g.level>1)g.want=false;if(wasEmpty)g.opened="";save();}break;}
-    case "bought":{var b=ing(id);if(b){b.level=3;b.want=false;b.opened="";save();toast(b.name+" ist wieder voll");}break;}
+    case "cycle":{
+      var g=ing(id);
+      if(g){
+        if(g.level===1&&g.spare){promote(g);toast("Ersatzflasche übernommen");}
+        else{var wasEmpty=g.level===0;g.level=wasEmpty?3:g.level-1;if(g.level>1)g.want=false;if(wasEmpty)g.opened="";}
+        save();
+      }
+      break;
+    }
+    case "bought":{
+      var b=ing(id);
+      if(b){
+        if(b.level>=1){b.spare=true;b.want=false;save();toast(b.name+": neue Flasche liegt als Ersatz bereit");}
+        else{b.level=3;b.want=false;b.opened="";save();toast(b.name+" ist wieder voll");}
+      }
+      break;
+    }
     case "shopAdd":{
       var inp=$("shopAdd"),nm=(inp.value||"").trim();if(!nm)break;
       var g2=ingByName(nm)||addIngredient(nm,"Sonstiges");g2.want=true;save();toast(g2.name+" steht auf der Liste");break;
@@ -760,6 +780,7 @@ document.addEventListener("input",function(e){
   if(e.target.id==="q"){ui.q=e.target.value;var p=e.target.selectionStart;renderKarte();var n=$("q");n.focus();try{n.setSelectionRange(p,p);}catch(x){}}
   if(e.target.id==="barQ"){ui.barQ=e.target.value;var p2=e.target.selectionStart;renderBar();var n2=$("barQ");n2.focus();try{n2.setSelectionRange(p2,p2);}catch(x){}}
 });
+document.addEventListener("change",function(e){if(e.target.id==="eSpare")$("eOpen2Wrap").classList.toggle("hide",!e.target.checked);});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="shopAdd"){e.preventDefault();var b=document.querySelector('[data-act="shopAdd"]');if(b)b.click();}});
 
 function saveIng(){
@@ -771,8 +792,8 @@ function saveIng(){
   var g=edIng.id?ing(edIng.id):null;
   if(!g){g={id:uid("i")};state.ingredients.push(g);g.price=null;g.priceDate="";}
   if(price!==g.price)g.priceDate=price!=null?todayIso():"";
-  g.name=name;g.cat=$("eCat").value;g.level=edIng.level;g.price=price;g.opened=$("eOpen").value||"";
-  var nd=$("eDeal").value.trim();if(nd!==(g.deal||""))g.dealAuto=!!edIng._autoDeal;g.deal=nd;g.link=$("eLink").value.trim();g.want=$("eWant").checked;
+  g.name=name;g.cat=$("eCat").value;g.level=edIng.level;g.price=price;g.opened=$("eOpen").value||"";g.spare=$("eSpare").checked;g.opened2=g.spare?($("eOpen2").value||""):"";
+  var nd=$("eDeal").value.trim();if(nd!==(g.deal||""))g.dealAuto=!!edIng._autoDeal;g.deal=nd;g.link=$("eLink").value.trim();g.want=$("eWant").checked;if(g.level===0&&g.spare){promote(g);toast("Ersatzflasche übernommen");}
   save();closeSheet();
 }
 function saveCk(){
