@@ -102,12 +102,14 @@ input[type=color]{padding:3px;height:46px}
 .cx i.on{background:#fff}
 /* Kompakte Karte */
 .cmp{display:flex;gap:14px;background:var(--card);border-radius:22px;padding:12px;margin-bottom:12px;cursor:pointer}
-.cmp .hero{width:42%;height:auto;min-height:150px;border-radius:16px;flex:none}
+.cmp .hero{width:40%;height:auto;aspect-ratio:1/1;min-height:0;border-radius:16px;flex:none}
 .cmp .hero .gl{height:90%;top:5%;left:50%;transform:translateX(-50%)}
 .cmp .rt{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:4px 2px}
 .cmp b{font-size:21px;line-height:1.15;letter-spacing:-.01em}
 .cmp .tl{color:#ddd;font-size:15px}
 .cmp .bt{margin-top:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cmp .bt .grow{flex:1}
+.cmp .tl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .addcard{display:block;width:100%;border:1.5px dashed #3a3a3e;background:transparent;color:var(--mute);border-radius:20px;padding:18px;font:inherit;font-weight:600;cursor:pointer;margin-top:4px}
 /* Bar */
 .seg{display:flex;background:var(--card);border-radius:14px;padding:4px;margin-bottom:14px}
@@ -159,7 +161,11 @@ input[type=color]{padding:3px;height:46px}
 .stats .rt{text-align:right;align-items:flex-end}
 .desc{color:#b4b4ba;font-size:20px;line-height:1.5;margin:0 0 22px}
 .hl{color:var(--accent);font-weight:600}
-hr{border:0;border-top:1px solid #2a2a2d;margin:22px 0}
+hr{border:0;border-top:1px solid var(--line);margin:22px 0}
+.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:6px}
+.tool{border:1.5px solid var(--line);border-radius:14px;padding:16px 6px 12px;text-align:center;font-size:16px}
+.tool svg.i{width:44px;height:44px;stroke-width:1.3;display:block;margin:0 auto 10px;color:var(--ink)}
+.dh .cnt{font-size:20px;font-weight:700;color:var(--mute);margin-left:8px}
 .dh{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
 .dh h3{margin:0;font-size:30px;letter-spacing:-.02em}
 .dh .m{color:var(--mute);font-size:15px;margin-top:2px}
@@ -264,11 +270,35 @@ window.MIXER_FIREBASE={
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2.4.3",KEY="mixer_v1";
+var APP_VERSION="2.5.0",KEY="mixer_v1";
 var LT={0:"Leer",1:"Fast leer",2:"Halb",3:"Voll"};
 var LEVELS=[3,2,1,0];
 var CATS=["Spirituosen","Liköre","Sirup und Bitter","Alkoholfrei","Frisch","Sonstiges"];
 var GLASSES=["Tumbler","Highball","Coupe","Martiniglas","Cocktailschale","Weinglas","Becher","Sonstiges"];
+var TOOLS={
+  "Shaker":'<path d="M8 8h8l-1.2 13H9.200z"/><path d="M8.500 8V6h7v2"/><path d="M10.500 6V3.500h3V6"/>',
+  "Mixglas":'<path d="M6 3h11v16a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2z"/><path d="M17 4.500h1.500"/><path d="M6 10h11"/><path d="M8 12.500l7 6.500M15 12.500l-7 6.500M11.500 12.500v7"/>',
+  "Sieb":'<circle cx="12" cy="7.500" r="4"/><path d="M12 3.500V2M15.500 4l1-1M8.500 4l-1-1M16 7.500h1.500M6.500 7.500H8"/><path d="M10.500 6.500v2M12 6v3M13.500 6.500v2"/><path d="M11 11.500l-.3 9a1.300 1.300 0 0 0 2.600 0l-.3-9"/>',
+  "Feinsieb":'<path d="M5 6h10a5 5 0 0 1-10 0z"/><path d="M15 7h5"/><path d="M7.500 9.500l5-2M8 7.500l3.500 3"/><path d="M10 11v4"/>',
+  "Jigger":'<path d="M7.500 3h9l-3 8.500h-3z"/><path d="M10.500 12.500h3l3 8.500h-9z"/><path d="M7 3h10M7 21h10"/>',
+  "Barlöffel":'<path d="M5 20.500a2 1.300-45 1 0 2.800-2.800 2 1.300-45 1 0-2.800 2.800z"/><path d="M8 17.500L19 6.500"/><circle cx="19.800" cy="5.700" r="1"/>',
+  "Stößel":'<path d="M9 21h6l1-9H8z"/><path d="M11 12l2-9.500a1.200 1.200 0 0 1 2.300.6L13.500 12"/>',
+  "Zitruspresse":'<path d="M4 15h16l-2 5H6z"/><path d="M8 15c0-4 1.800-7 4-7s4 3 4 7"/><path d="M12 8v7M10 9.500l1 5.500M14 9.500l-1 5.500"/>',
+  "Standmixer":'<path d="M8 3h8l-1 11H9z"/><path d="M7 14h10l1 7H6z"/><path d="M10 7l4 3M14 7l-4 3"/><circle cx="12" cy="17.500" r="1"/>'
+};
+var TOOL_NAMES=Object.keys(TOOLS);
+function toolsFor(c){
+  if(c.tools&&c.tools.length)return c.tools.filter(function(t){return TOOLS[t];});
+  var m=c.method,r;
+  if(m==="Geschüttelt")r=["Shaker","Sieb","Jigger"];
+  else if(m==="Gerührt")r=["Mixglas","Sieb","Jigger","Barlöffel"];
+  else if(m==="Im Glas gestoßen")r=["Stößel","Jigger","Barlöffel"];
+  else if(m==="Gemixt")r=["Standmixer","Jigger"];
+  else r=["Jigger","Barlöffel"];
+  var citrus=(c.ings||[]).some(function(x){var g=ing(x.i);return g&&/limett|zitron|grapefruit|lime|lemon/i.test(g.name);});
+  if(citrus&&m!=="Im Glas gestoßen"&&!/saft/i.test((c.ings||[]).map(function(x){var g=ing(x.i);return g?g.name:"";}).join(" ")))r.push("Zitruspresse");
+  return r;
+}
 var METHODS=["Geschüttelt","Gerührt","Im Glas aufbauen","Im Glas gestoßen","Gemixt"];
 var BASES=["Gin","Rum","Wodka","Tequila","Whiskey","Cachaça","Brandy","Likör","Wein und Sekt","Alkoholfrei"];
 
@@ -490,7 +520,7 @@ function bigCard(c){
 }
 function cmpCard(c){
   var b=baseOf(c);
-  return '<div class="cmp" data-act="openCk" data-id="'+esc(c.id)+'"><div class="hero">'+art(c)+'</div><div class="rt"><b>'+esc(c.name)+'</b><div class="tl">'+esc(c.tagline||"")+'</div><div class="bt">'+(b?'<span class="pillt">'+esc(b)+'</span>':'')+statusTag(c)+'</div></div></div>';
+  return '<div class="cmp" data-act="openCk" data-id="'+esc(c.id)+'"><div class="hero">'+art(c)+'</div><div class="rt"><b>'+esc(c.name)+'</b><div class="tl">'+esc(c.tagline||"")+'</div><div class="bt">'+(b?'<span class="pillt">'+esc(b)+'</span>':'')+statusTag(c)+'<span class="grow"></span>'+cxBars(c.cx)+'</div></div></div>';
 }
 function renderKarte(){
   var q=ui.q.trim().toLowerCase(),active=ui.fAvail!=="all"||ui.fBase!=="all";
@@ -498,8 +528,8 @@ function renderKarte(){
   if(!state.setup)h+='<div class="banner"><b>Bestand einstellen</b><p>Sag Mixer, was du im Schrank hast. Dann zeigt die Karte, was du gerade mixen kannst.</p><button class="btn accent sm" data-act="goBar">Zur Bar</button></div>';
   var list=sortList(state.cocktails.filter(function(c){return matches(c,q);}));
   var classics=list.filter(function(c){return !c.custom;}),own=list.filter(function(c){return c.custom;});
-  if(classics.length){h+='<h2 class="sec">Klassiker</h2>'+classics.map(bigCard).join("");}
-  if(own.length){h+='<h2 class="sec">Eigene Mischungen</h2>'+own.map(bigCard).join("");}
+  if(classics.length){h+='<h2 class="sec">Klassiker</h2>'+classics.map(cmpCard).join("");}
+  if(own.length){h+='<h2 class="sec">Eigene Mischungen</h2>'+own.map(cmpCard).join("");}
   if(!list.length)h+='<div class="empty">Nichts gefunden.</div>';
   $("tab_karte").innerHTML=h;
 }
@@ -603,6 +633,7 @@ function applyTheme(){
 applyTheme();
 if(mqLight){try{mqLight.addEventListener("change",applyTheme);}catch(e){try{mqLight.addListener(applyTheme);}catch(x){}}}
 var CHANGELOG=[
+ ["2.5.0","Kompaktere Rezeptkarten auf der Karte mit Bild links und Text rechts, Komplexität direkt auf der Karte sichtbar, Utensilien im Rezept mit Symbolen, automatisch passend zur Methode oder selbst gewählt"],
  ["2.4.3","Frische Zutaten wie Limetten oder Minze ohne Amazon Link in Rezept und Einkaufsliste"],
  ["2.4.2","Fehlende oder fast leere Zutat im Rezept antippen öffnet direkt die Amazon Suche, Suche nutzt auch die Flaschengröße"],
  ["2.4.1","Versionsnummer in den Einstellungen antippen zeigt alle Änderungen"],
@@ -650,6 +681,8 @@ function renderDetail(){
   if(state.setup&&a.miss.length)h+='<div class="btns"><button class="btn accent" data-act="missToShop" data-id="'+esc(c.id)+'">Fehlendes auf die Einkaufsliste</button></div>';
   var gar=String(c.garnish||"").split(/[,\n]/).map(function(x){return x.trim();}).filter(Boolean);
   if(gar.length)h+='<h3 style="font-size:30px;margin:30px 0 8px;letter-spacing:-.02em">Garnierung</h3><ul class="garn">'+gar.map(function(x){return '<li>'+esc(x)+'</li>';}).join("")+'</ul>';
+  var tl=toolsFor(c);
+  if(tl.length)h+='<hr><div class="dh"><div><h3 style="display:inline">Utensilien</h3><span class="cnt">· '+tl.length+' Artikel</span></div></div><div class="tools">'+tl.map(function(t){return '<div class="tool">'+svg(TOOLS[t])+esc(t)+'</div>';}).join("")+'</div>';
   h+='<hr><div class="dh"><div><h3>Rezept</h3></div><div style="text-align:right"><button class="mixbtn'+(wl?' on':'')+'" data-act="mixmode">Mixmodus</button><div class="m" style="margin-top:6px">Bildschirm am Einschlafen hindern</div></div></div>';
   if(c.steps.length){
     h+='<div class="steps" id="steps">'+c.steps.map(function(s,i){
@@ -733,6 +766,8 @@ function editCk(id){
   h+='<label>Methode</label><select id="cMethod">'+METHODS.map(function(x){return '<option'+(x===edCk.method?' selected':'')+'>'+esc(x)+'</option>';}).join("")+'</select>';
   h+='<label>Zubereitung in Minuten</label><input id="cTime" inputmode="numeric" value="'+(edCk.time||"")+'" placeholder="3">';
   h+='<label>Komplexität</label><div class="lvls c3" id="cCx">'+[1,2,3].map(function(n){return '<button data-act="cxSet" data-v="'+n+'" class="'+(edCk.cx===n?'on':'')+'">'+['Einfach','Mittel','Aufwendig'][n-1]+'</button>';}).join("")+'</div>';
+  var tsel=edCk.tools||[];
+  h+='<label>Utensilien</label><div class="chips" id="cTools" style="flex-wrap:wrap;overflow:visible;margin:0">'+TOOL_NAMES.map(function(t){return '<button class="chip'+(tsel.indexOf(t)>=0?' on':'')+'" data-act="toolT" data-v="'+esc(t)+'">'+esc(t)+'</button>';}).join("")+'</div><div class="muted small" style="margin-top:6px">Nichts gewählt bedeutet automatisch passend zur Methode.</div>';
   h+='<label>Zutaten</label><div id="cRows">'+rows.map(rowHtml).join("")+'</div><button class="btn sm" data-act="addRow">Zutat hinzufügen</button>';
   h+='<datalist id="ingList">'+state.ingredients.map(function(g){return '<option value="'+esc(g.name)+'">';}).join("")+'</datalist>';
   h+='<label>Schritte, einer pro Zeile</label><textarea id="cSteps" placeholder="Jede Zeile wird ein Schritt">'+esc(edCk.steps.join("\n"))+'</textarea>';
@@ -840,6 +875,7 @@ document.addEventListener("click",function(e){
     }
     case "addRow":{var w=document.createElement("div");w.innerHTML=rowHtml({n:"",q:"",o:false});$("cRows").appendChild(w.firstChild);break;}
     case "delRow":{var r=t.closest(".rrow");if(r)r.remove();break;}
+    case "toolT":{edCk.tools=edCk.tools||[];var ti=edCk.tools.indexOf(v);if(ti>=0)edCk.tools.splice(ti,1);else edCk.tools.push(v);t.classList.toggle("on",ti<0);break;}
     case "cxSet":{edCk.cx=+v;Array.prototype.forEach.call($("cCx").children,function(b){b.classList.toggle("on",b===t);});break;}
     case "photoPick":$("photoIn").click();break;
     case "photoDel":{edCk._photo=null;edCk._del=true;var pp=$("photoPrev");pp.style.backgroundImage="";pp.textContent="Kein Foto, Mixer zeichnet das Glas";break;}
@@ -887,7 +923,7 @@ function saveCk(){
   var c=edCk.id?ckById(edCk.id):null;
   if(!c){c={id:uid("ck"),fav:false,custom:true,rating:0};state.cocktails.push(c);}
   c.name=name;c.tagline=$("cTag").value.trim();c.desc=$("cDesc").value.trim();c.glass=$("cGlass").value;c.color=$("cColor").value;
-  c.base=$("cBase").value.trim();c.method=$("cMethod").value;c.time=parseInt($("cTime").value,10)||0;c.cx=edCk.cx;
+  c.base=$("cBase").value.trim();c.method=$("cMethod").value;c.tools=(edCk.tools||[]).slice();c.time=parseInt($("cTime").value,10)||0;c.cx=edCk.cx;
   c.ings=rows;c.steps=$("cSteps").value.split(/\n+/).map(function(x){return x.trim();}).filter(Boolean);c.garnish=$("cGarn").value.trim();
   if(edCk._photo){try{localStorage.setItem("mixer_img_"+c.id,edCk._photo);c.photo=true;pushImg(c.id,edCk._photo);}catch(e){toast("Das Foto ist zu groß für den Speicher");}}
   else if(edCk._del&&c.photo){c.photo=false;try{localStorage.removeItem("mixer_img_"+c.id);}catch(e){}}
