@@ -61,6 +61,7 @@ svg.i{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .search input{background:transparent;border:0;padding:0;height:44px;border-radius:0;flex:1;color:var(--ink)}
 .search input:focus{outline:none}
 h2.sec{font-size:22px;margin:20px 2px 12px;font-weight:700;letter-spacing:-.01em}
+div.subsec{font-size:15px;font-weight:700;margin:12px 6px 6px;display:flex;align-items:center;gap:8px}div.subsec span{font-size:12px;color:var(--mute);background:var(--card2);border-radius:99px;padding:2px 8px;font-weight:600}
 h2.sec.s{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:.07em;margin:20px 4px 8px;font-weight:600}
 .muted{color:var(--mute);font-size:14px}.small{font-size:13px}
 label{display:block;font-size:13px;color:var(--mute);margin:14px 0 5px}
@@ -270,10 +271,19 @@ window.MIXER_FIREBASE={
 <script>
 (function(){
 "use strict";
-var APP_VERSION="2.5.0",KEY="mixer_v1";
+var APP_VERSION="2.6.0",KEY="mixer_v1";
 var LT={0:"Leer",1:"Fast leer",2:"Halb",3:"Voll"};
 var LEVELS=[3,2,1,0];
 var CATS=["Spirituosen","Liköre","Sirup und Bitter","Alkoholfrei","Frisch","Sonstiges"];
+var SORTS=["Gin","Wodka","Rum","Tequila","Mezcal","Whisky","Bourbon","Cachaça","Cognac und Brandy","Pisco","Korn und Schnaps","Absinth"];
+function allCats(){var x=CATS.slice(0,-1).concat((state&&state.cats)||[]);x.push("Sonstiges");return x;}
+function allSorts(){return SORTS.concat((state&&state.sorts)||[]);}
+function guessSort(n){
+  n=String(n||"").toLowerCase();
+  var R=[[/gin\b/,"Gin"],[/wodka|vodka/,"Wodka"],[/bourbon/,"Bourbon"],[/whisk|scotch|rye/,"Whisky"],[/mezcal/,"Mezcal"],[/tequila/,"Tequila"],[/cacha/,"Cachaça"],[/\brum\b|\brhum\b|rum$/,"Rum"],[/cognac|brandy|armagnac|calvados/,"Cognac und Brandy"],[/pisco/,"Pisco"],[/absinth/,"Absinth"],[/korn|schnaps|obstler|grappa/,"Korn und Schnaps"]];
+  for(var i=0;i<R.length;i++)if(R[i][0].test(n))return R[i][1];
+  return "";
+}
 var GLASSES=["Tumbler","Highball","Coupe","Martiniglas","Cocktailschale","Weinglas","Becher","Sonstiges"];
 var TOOLS={
   "Shaker":'<path d="M8 8h8l-1.2 13H9.200z"/><path d="M8.500 8V6h7v2"/><path d="M10.500 6V3.500h3V6"/>',
@@ -371,6 +381,8 @@ function splitSteps(t){
   return parts.map(function(p){return p.trim();}).filter(Boolean).map(function(p){return /[.!?]$/.test(p)?p:p+".";});
 }
 function migrate(s){
+  s.ingredients.forEach(function(g){if(g.cat==="Spirituosen"&&g.sort==null)g.sort=guessSort(g.name);});
+  if(!Array.isArray(s.sorts))s.sorts=[];if(!Array.isArray(s.cats))s.cats=[];
   s.cocktails.forEach(function(c){
     var sd=null;SEED_CK.forEach(function(x){if(x.id===c.id)sd=x;});
     if(sd&&!c.seeded&&!c.custom){["tagline","desc","glass","base","method","time","cx","color"].forEach(function(k){c[k]=sd[k];});c.steps=sd.steps.slice();c.seeded=true;}
@@ -417,7 +429,7 @@ function avail(c){
 }
 function baseOf(c){
   if(c.base)return c.base;
-  for(var i=0;i<c.ings.length;i++){var g=ing(c.ings[i].i);if(g&&g.cat==="Spirituosen")return g.name.replace(/^Weißer /,"").replace(/ Blanco$/,"");}
+  for(var i=0;i<c.ings.length;i++){var g=ing(c.ings[i].i);if(g&&g.cat==="Spirituosen")return g.sort||g.name.replace(/^Weißer /,"").replace(/ Blanco$/,"");}
   for(var j=0;j<c.ings.length;j++){var h=ing(c.ings[j].i);if(h&&h.cat==="Liköre")return "Likör";}
   return "";
 }
@@ -557,7 +569,7 @@ function barStock(){
   h+='<div class="search" style="margin-bottom:12px">'+svg(IC.search)+'<input id="barQ" type="search" placeholder="Zutat suchen" value="'+esc(ui.barQ)+'"></div>';
   h+='<div class="chips">'+chip("barf","all","Alle "+total,f)+chip("barf","low","Fehlt oder fast leer "+fehlt,f)+chip("barf","have","Vorhanden "+(total-fehlt),f)+chip("barf","old","Lange offen "+altN,f)+'</div>';
   var any=false;
-  CATS.forEach(function(cat){
+  allCats().forEach(function(cat){
     var items=state.ingredients.filter(function(g){
       if((g.cat||"Sonstiges")!==cat)return false;
       if(f==="low"&&!isLow(g))return false;
@@ -567,7 +579,12 @@ function barStock(){
       return true;
     }).sort(function(a,b){return a.name.localeCompare(b.name,"de");});
     if(!items.length)return;any=true;
-    h+='<h2 class="sec s">'+esc(cat)+'</h2><div class="card">'+items.map(ingRow).join("")+'</div>';
+    if(cat==="Spirituosen"){
+      h+='<h2 class="sec s">'+esc(cat)+'</h2>';
+      var order=allSorts().concat([""]),groups={};
+      items.forEach(function(g){var k=g.sort||"";if(order.indexOf(k)<0)k="";(groups[k]=groups[k]||[]).push(g);});
+      order.forEach(function(k){if(!groups[k])return;h+='<div class="subsec">'+esc(k||"Ohne Sorte")+'<span>'+groups[k].length+'</span></div><div class="card">'+groups[k].map(ingRow).join("")+'</div>';});
+    }else h+='<h2 class="sec s">'+esc(cat)+'</h2><div class="card">'+items.map(ingRow).join("")+'</div>';
   });
   if(!any)h+='<div class="empty">Nichts gefunden.</div>';
   return h;
@@ -633,6 +650,7 @@ function applyTheme(){
 applyTheme();
 if(mqLight){try{mqLight.addEventListener("change",applyTheme);}catch(e){try{mqLight.addListener(applyTheme);}catch(x){}}}
 var CHANGELOG=[
+ ["2.6.0","Sorten für Spirituosen wie Gin, Rum oder Tequila mit eigener Gruppierung in der Bar, eigene Sorten und eigene Bereiche anlegen, Sorte wird beim Scannen mit erkannt, Basis auf der Karte nutzt die Sorte"],
  ["2.5.0","Kompaktere Rezeptkarten auf der Karte mit Bild links und Text rechts, Komplexität direkt auf der Karte sichtbar, Utensilien im Rezept mit Symbolen, automatisch passend zur Methode oder selbst gewählt"],
  ["2.4.3","Frische Zutaten wie Limetten oder Minze ohne Amazon Link in Rezept und Einkaufsliste"],
  ["2.4.2","Fehlende oder fast leere Zutat im Rezept antippen öffnet direkt die Amazon Suche, Suche nutzt auch die Flaschengröße"],
@@ -726,6 +744,18 @@ function openFilter(){
 }
 
 var edIng=null;
+function catOpts(sel){var l=allCats();if(sel&&l.indexOf(sel)<0)l.splice(l.length-1,0,sel);return l.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>';}).join("")+'<option value="__new">Neuen Bereich anlegen …</option>';}
+function sortOpts(sel){var l=allSorts();if(sel&&l.indexOf(sel)<0)l.push(sel);return '<option value="">Ohne Sorte</option>'+l.map(function(c){return '<option'+(c===sel?' selected':'')+'>'+esc(c)+'</option>';}).join("")+'<option value="__new">Neue Sorte anlegen …</option>';}
+function addListItem(kind,el,prev){
+  var n=prompt(kind==="cats"?"Name des neuen Bereichs, zum Beispiel Wein und Sekt":"Name der neuen Sorte, zum Beispiel Aquavit");
+  n=String(n||"").trim().slice(0,30);
+  var base=kind==="cats"?allCats():allSorts();
+  if(!n){el.value=prev;return;}
+  var hit=base.filter(function(x){return x.toLowerCase()===n.toLowerCase();})[0];
+  if(!hit){state[kind].push(n);persist();hit=n;}
+  el.innerHTML=kind==="cats"?catOpts(hit):sortOpts(hit);el.value=hit;
+  if(kind==="cats")$("eSortWrap").classList.toggle("hide",hit!=="Spirituosen");
+}
 function editIng(id){
   var g=id?ing(id):null;
   edIng=g?JSON.parse(JSON.stringify(g)):{id:"",name:"",cat:"Spirituosen",level:3,want:false,price:null,priceDate:"",deal:"",link:"",opened:"",spare:false,opened2:"",size:"",ean:""};
@@ -733,7 +763,8 @@ function editIng(id){
   h+='<div class="btns" style="margin-top:0"><button class="btn sm" data-act="scanStart">Barcode scannen</button><button class="btn sm" data-act="photoStart">Foto der Flasche</button></div>';
   h+='<label>Name</label><input id="eName" value="'+esc(edIng.name)+'" placeholder="zum Beispiel Gin">';
   h+='<label>Größe</label><input id="eSize" value="'+esc(edIng.size||"")+'" placeholder="zum Beispiel 0,7 l">';
-  h+='<label>Bereich</label><select id="eCat">'+CATS.map(function(c){return '<option'+(c===edIng.cat?' selected':'')+'>'+esc(c)+'</option>';}).join("")+'</select>';
+  h+='<label>Bereich</label><select id="eCat">'+catOpts(edIng.cat)+'</select>';
+  h+='<div id="eSortWrap"'+(edIng.cat==="Spirituosen"?'':' class="hide"')+'><label>Sorte</label><select id="eSort">'+sortOpts(edIng.sort||guessSort(edIng.name))+'</select></div>';
   h+='<label>Bestand</label><div class="lvls" id="eLvl">'+LEVELS.map(function(n){return '<button data-lv="'+n+'" class="l'+n+(edIng.level===n?' on':'')+'">'+LT[n]+'</button>';}).join("")+'</div>';
   h+='<label>Geöffnet am, aktuelle Flasche</label><input id="eOpen" type="date" value="'+esc(edIng.opened||"")+'"><div class="btns" style="margin-top:8px"><button class="btn sm" data-act="openToday">Heute geöffnet</button><button class="btn sm ghost" data-act="openClear">Ungeöffnet</button></div><div class="muted small" style="margin-top:6px">So weißt du später, wie lange die Flasche schon offen ist.</div>';
   h+='<label style="display:flex;align-items:center;gap:10px;margin-top:16px;color:var(--ink);font-size:16px"><input id="eSpare" type="checkbox" style="width:22px;height:22px"'+(edIng.spare?' checked':'')+'> Ersatzflasche im Schrank</label><div id="eOpen2Wrap"'+(edIng.spare?'':' class="hide"')+'><label>Ersatzflasche geöffnet am, leer lassen wenn ungeöffnet</label><input id="eOpen2" type="date" value="'+esc(edIng.opened2||"")+'"></div>';
@@ -894,7 +925,13 @@ document.addEventListener("input",function(e){
   if(e.target.id==="q"){ui.q=e.target.value;var p=e.target.selectionStart;renderKarte();var n=$("q");n.focus();try{n.setSelectionRange(p,p);}catch(x){}}
   if(e.target.id==="barQ"){ui.barQ=e.target.value;var p2=e.target.selectionStart;renderBar();var n2=$("barQ");n2.focus();try{n2.setSelectionRange(p2,p2);}catch(x){}}
 });
-document.addEventListener("change",function(e){if(e.target.id==="eSpare")$("eOpen2Wrap").classList.toggle("hide",!e.target.checked);});
+document.addEventListener("focusin",function(e){if(e.target.id==="eCat"||e.target.id==="eSort")e.target.dataset.prev=e.target.value;});
+document.addEventListener("change",function(e){
+  var t=e.target;
+  if(t.id==="eSpare")$("eOpen2Wrap").classList.toggle("hide",!t.checked);
+  if(t.id==="eCat"){if(t.value==="__new")addListItem("cats",t,t.dataset.prev||"Spirituosen");else{t.dataset.prev=t.value;$("eSortWrap").classList.toggle("hide",t.value!=="Spirituosen");if(t.value==="Spirituosen"&&!$("eSort").value)$("eSort").value=guessSort($("eName").value)||"";}}
+  if(t.id==="eSort"){if(t.value==="__new")addListItem("sorts",t,t.dataset.prev||"");else t.dataset.prev=t.value;}
+});
 document.addEventListener("keydown",function(e){if(e.key==="Enter"&&e.target.id==="shopAdd"){e.preventDefault();var b=document.querySelector('[data-act="shopAdd"]');if(b)b.click();}});
 
 function saveIng(){
@@ -906,7 +943,7 @@ function saveIng(){
   var g=edIng.id?ing(edIng.id):null;
   if(!g){g={id:uid("i")};state.ingredients.push(g);g.price=null;g.priceDate="";}
   if(price!==g.price)g.priceDate=price!=null?todayIso():"";
-  g.name=name;g.cat=$("eCat").value;g.level=edIng.level;g.price=price;g.opened=$("eOpen").value||"";g.size=$("eSize").value.trim();g.ean=edIng.ean||g.ean||"";g.spare=$("eSpare").checked;g.opened2=g.spare?($("eOpen2").value||""):"";
+  g.name=name;g.cat=$("eCat").value;g.sort=g.cat==="Spirituosen"?$("eSort").value:"";g.level=edIng.level;g.price=price;g.opened=$("eOpen").value||"";g.size=$("eSize").value.trim();g.ean=edIng.ean||g.ean||"";g.spare=$("eSpare").checked;g.opened2=g.spare?($("eOpen2").value||""):"";
   var nd=$("eDeal").value.trim();if(nd!==(g.deal||""))g.dealAuto=!!edIng._autoDeal;g.deal=nd;g.link=$("eLink").value.trim();g.want=$("eWant").checked;if(g.level===0&&g.spare){promote(g);toast("Ersatzflasche übernommen");}
   save();closeSheet();
 }
@@ -917,7 +954,7 @@ function saveCk(){
   Array.prototype.forEach.call(document.querySelectorAll("#cRows .rrow"),function(r){
     var n=r.querySelector(".rn").value.trim(),q=r.querySelector(".rq").value.trim(),o=r.querySelector(".ro").checked;
     if(!n)return;
-    var g=addIngredient(n,(edCk._cats&&edCk._cats[n.toLowerCase()])||"Sonstiges"),row={i:g.id,q:q};if(o)row.o=true;rows.push(row);
+    var g=addIngredient(n,(edCk._cats&&edCk._cats[n.toLowerCase()])||"Sonstiges");if(g.cat==="Spirituosen"&&g.sort==null)g.sort=guessSort(g.name);var row={i:g.id,q:q};if(o)row.o=true;rows.push(row);
   });
   if(!rows.length){toast("Bitte mindestens eine Zutat eintragen");return;}
   var c=edCk.id?ckById(edCk.id):null;
@@ -1067,7 +1104,8 @@ async function callErkennen(payload){
 function fillFromResult(r){
   if(!r||!r.found){toast("Nicht erkannt. Bitte den Namen selbst eintragen.",4000);return;}
   $("eName").value=r.name;
-  if(r.cat&&CATS.indexOf(r.cat)>=0)$("eCat").value=r.cat;
+  if(r.cat&&CATS.indexOf(r.cat)>=0){$("eCat").value=r.cat;$("eSortWrap").classList.toggle("hide",r.cat!=="Spirituosen");}
+  if(r.cat==="Spirituosen"){var so=r.sort&&allSorts().filter(function(x){return x.toLowerCase()===String(r.sort).toLowerCase();})[0];$("eSort").value=so||guessSort(r.name)||"";}
   if(r.size)$("eSize").value=r.size;
   if(typeof r.price==="number"&&priceOk({price:r.price}))$("ePrice").value=String(Math.round(r.price*100)/100).replace(".",",");
   if(r.link&&!$("eLink").value.trim())$("eLink").value=r.link;

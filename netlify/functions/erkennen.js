@@ -83,7 +83,8 @@ exports.handler = async (event) => {
   const sys =
     "Du hilfst beim Anlegen von Zutaten für eine Hausbar App auf dem deutschen Markt. Bestimme das Produkt genau. " +
     "Antworte ausschließlich mit JSON ohne weiteren Text in genau diesem Format: " +
-    '{"name":"Marke und Produkt kurz, zum Beispiel Tanqueray London Dry Gin","cat":"Spirituosen","size":"0,7 l","abv":"43","price":22.99,"found":true} ' +
+    '{"name":"Marke und Produkt kurz, zum Beispiel Tanqueray London Dry Gin","cat":"Spirituosen","size":"0,7 l","abv":"43","price":22.99,"sort":"Gin","found":true} ' +
+    "sort ist bei Spirituosen die Sorte, zum Beispiel Gin, Wodka, Rum, Tequila, Mezcal, Whisky, Bourbon, Cachaça, Cognac und Brandy, Pisco, sonst leer. " +
     "cat ist genau eines von: Spirituosen, Liköre, Sirup und Bitter, Alkoholfrei, Sonstiges. " +
     "size ist die Füllmenge, abv der Alkoholgehalt in Prozent als Zahl oder leer. price ist der aktuelle Preis in Euro bei deutschen Händlern " +
     "oder null, wenn du ihn nicht sicher findest. Erfinde nichts: Wenn du das Produkt nicht sicher erkennst, setze found auf false und name auf leer.";
@@ -139,5 +140,6 @@ exports.handler = async (event) => {
     name: name.slice(0, 60), cat, size: size.slice(0, 20),
     abv: String((parsed && parsed.abv) || "").replace(/[^0-9,.]/g, "").slice(0, 5),
     price, link, ean: ean || "",
+    sort: cat === "Spirituosen" ? String((parsed && parsed.sort) || "").trim().slice(0, 30) : "",
   });
 };
